@@ -8,25 +8,25 @@
   
   <link rel="manifest" href="/static/manifest.json">
   <link rel="apple-touch-icon" href="/static/icon.png">
-  <meta name="theme-color" content="#3b82f6">
+  <meta name="theme-color" content="#eaf4fb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="共有カレンダー">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 <body>
-<div class="app">
+<div class="app form-page">
   <section class="card">
     <h1 class="section-title">予定編集</h1>
 
     <form class="form-grid" method="post">
-      <div>
+      <div class="half">
         <label>開始日</label>
         <input name="start_date" type="date" value="{{ event.start_date }}" required>
       </div>
 
-      <div>
+      <div class="half">
         <label>終了日</label>
         <input name="end_date" type="date" value="{{ event.end_date }}">
       </div>
@@ -47,7 +47,7 @@
 
       <div>
         <label>タイトル</label>
-        <input name="title" value="{{ event.title }}" required>
+        <input placeholder="予定の名前" name="title" value="{{ event.title }}" required>
       </div>
 
       <div>
@@ -59,7 +59,7 @@
         </select>
       </div>
 
-      <div>
+      <div class="half time-field">
         <label>開始時間</label>
         <div class="time-row">
           <select name="start_hour">
@@ -80,7 +80,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="half time-field">
         <label>終了時間</label>
         <div class="time-row">
           <select name="end_hour">
@@ -103,7 +103,7 @@
 
       <div>
         <label>場所</label>
-        <input name="location" value="{{ event.location or '' }}">
+        <input placeholder="場所・お店など" name="location" value="{{ event.location or '' }}">
       </div>
 
       <div>
@@ -113,13 +113,13 @@
 
       <div>
         <label>URL</label>
-        <input name="url" value="{{ event.url or '' }}">
+        <input inputmode="url" placeholder="https://" name="url" value="{{ event.url or '' }}">
       </div>
 
       <button class="btn" type="submit">更新する</button>
     </form>
 
-    <a class="back" href="/calendar">戻る</a>
+    <a class="back" href="/day/{{ event.start_date }}">戻る</a>
   </section>
 </div>
 </body>

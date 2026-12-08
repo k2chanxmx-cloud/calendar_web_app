@@ -7,7 +7,7 @@
 
   <link rel="manifest" href="/static/manifest.json">
   <link rel="apple-touch-icon" href="/static/icon.png">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 
 <body>
@@ -15,8 +15,8 @@
 
   <section class="card header">
     <div class="top-row">
-      <div class="app-title">{{ target_date }} の予定</div>
-      <a class="logout" href="/calendar">戻る</a>
+      <div class="app-title">{{ parsed_date.month }}月{{ parsed_date.day }}日 の予定</div>
+      <a class="logout" href="/calendar?year={{ parsed_date.year }}&month={{ parsed_date.month }}">戻る</a>
     </div>
   </section>
 
@@ -33,7 +33,7 @@
   </section>
 
   <section class="card">
-    <h2 class="section-title">この日に予定追加</h2>
+    
 
     <a class="btn day-add-btn" href="/new?date={{ target_date }}">
       予定を追加する

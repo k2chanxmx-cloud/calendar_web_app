@@ -1,4 +1,4 @@
-<div class="event">
+<div class="event owner-{% if event.owner == '亮太' %}ryota{% elif event.owner == '二人' %}both{% else %}maki{% endif %}">
   <div class="event-head">
     <div>
       <div class="event-date">
@@ -39,7 +39,7 @@
   {% endif %}
 
   {% if event.url %}
-    <a class="link" href="{{ event.url }}" target="_blank">URLを開く</a>
+    <a class="link" href="{{ event.url }}" target="_blank" rel="noopener noreferrer">URLを開く</a>
   {% endif %}
 
   <div class="event-actions">

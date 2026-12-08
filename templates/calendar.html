@@ -7,19 +7,19 @@
 
   <link rel="manifest" href="/static/manifest.json">
   <link rel="apple-touch-icon" href="/static/icon.png">
-  <meta name="theme-color" content="#3b82f6">
+  <meta name="theme-color" content="#eaf4fb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="共有カレンダー">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 
 <body>
-<div class="app">
+<div class="app dashboard">
 
-  <section class="card">
-    <h2 class="section-title">今日の予定</h2>
+  <section class="card today-card" id="today">
+    <h2 class="section-title">今日の予定 <span class="count">{{ today_events|length }}件</span></h2>
 
     {% if not today_events %}
       <div class="empty">今日の予定はありません</div>
@@ -30,28 +30,29 @@
     {% endfor %}
   </section>
 
-	<section class="card">
+	<section class="card calendar-card" id="calendar">
 	  <div class="nav calendar-nav">
-	    <a href="/calendar?year={{ prev_year }}&month={{ prev_month }}">‹</a>
+	    <a aria-label="前月" href="/calendar?year={{ prev_year }}&month={{ prev_month }}">‹</a>
 	    <div class="month">{{ year }}年 {{ month }}月</div>
-	    <a href="/calendar?year={{ next_year }}&month={{ next_month }}">›</a>
+	    <a aria-label="翌月" href="/calendar?year={{ next_year }}&month={{ next_month }}">›</a>
 	  </div>
 
-	  <div class="weekdays">
+	  <div class="calendar-tools"><a href="/calendar">今日に戻る</a><div class="legend"><span><i class="dot dot-maki"></i>まき</span><span><i class="dot dot-ryota"></i>亮太</span><span><i class="dot dot-both"></i>二人</span></div></div>
+    <div class="weekdays">
       <div class="sun">日</div>
       <div>月</div>
       <div>火</div>
       <div>水</div>
       <div>木</div>
       <div>金</div>
-      <div>土</div>
+      <div class="sat">土</div>
     </div>
 
     {% for week in weeks %}
       <div class="week">
         {% for d in week %}
           {% set ds = d.strftime("%Y-%m-%d") %}
-          <a class="day-link" href="/day/{{ ds }}">
+          <a class="day-link" href="/day/{{ ds }}" aria-label="{{ ds }} の予定{% if ds in events_by_date %} {{ events_by_date[ds]|length }}件{% endif %}">
             <div class="
               day
               {% if d.month != month %}other{% endif %}
@@ -76,13 +77,13 @@
                   {% endfor %}
 
                   {% if ns.has_maki %}
-                    <span class="dot dot-maki"></span>
+                    <span class="dot dot-maki" role="img" aria-label="まき"></span>
                   {% endif %}
                   {% if ns.has_ryota %}
-                    <span class="dot dot-ryota"></span>
+                    <span class="dot dot-ryota" role="img" aria-label="亮太"></span>
                   {% endif %}
                   {% if ns.has_both %}
-                    <span class="dot dot-both"></span>
+                    <span class="dot dot-both" role="img" aria-label="二人"></span>
                   {% endif %}
                 </div>
               {% endif %}
@@ -93,111 +94,8 @@
     {% endfor %}
   </section>
 
-  <section class="card">
-    <h2 class="section-title">予定追加</h2>
-
-    <form class="form-grid" action="/add" method="post">
-      <div>
-        <label>開始日</label>
-        <input name="start_date" type="date" value="{{ today_key }}" required>
-      </div>
-
-      <div>
-        <label>終了日</label>
-        <input name="end_date" type="date" value="{{ today_key }}">
-      </div>
-
-      <div>
-        <label>誰の予定？</label>
-        <div class="owner-buttons">
-          <input class="owner-radio" type="radio" id="owner_maki_main" name="owner" value="まき" checked>
-          <label class="owner-label maki" for="owner_maki_main">まき</label>
-
-          <input class="owner-radio" type="radio" id="owner_ryota_main" name="owner" value="亮太">
-          <label class="owner-label ryota" for="owner_ryota_main">亮太</label>
-
-          <input class="owner-radio" type="radio" id="owner_both_main" name="owner" value="二人">
-          <label class="owner-label both" for="owner_both_main">二人</label>
-        </div>
-      </div>
-
-      <div>
-        <label>タイトル</label>
-        <input name="title" required>
-      </div>
-
-      <div>
-        <label>タグ</label>
-        <select name="tag">
-          {% for tag in tags %}
-            <option value="{{ tag }}">{{ tag }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div>
-        <label>開始時間</label>
-        <div class="time-row">
-          <select name="start_hour">
-            <option value="">--</option>
-            {% for h in hours %}
-              <option value="{{ h }}">{{ h }}</option>
-            {% endfor %}
-          </select>
-          <span>時</span>
-
-          <select name="start_minute">
-            <option value="">--</option>
-            {% for m in minutes %}
-              <option value="{{ m }}">{{ m }}</option>
-            {% endfor %}
-          </select>
-          <span>分</span>
-        </div>
-      </div>
-
-      <div>
-        <label>終了時間</label>
-        <div class="time-row">
-          <select name="end_hour">
-            <option value="">--</option>
-            {% for h in hours %}
-              <option value="{{ h }}">{{ h }}</option>
-            {% endfor %}
-          </select>
-          <span>時</span>
-
-          <select name="end_minute">
-            <option value="">--</option>
-            {% for m in minutes %}
-              <option value="{{ m }}">{{ m }}</option>
-            {% endfor %}
-          </select>
-          <span>分</span>
-        </div>
-      </div>
-
-      <div>
-        <label>場所</label>
-        <input name="location">
-      </div>
-
-      <div>
-        <label>メモ</label>
-        <textarea name="memo"></textarea>
-      </div>
-
-      <div>
-        <label>URL</label>
-        <input name="url">
-      </div>
-
-      <button class="btn" type="submit">予定を追加</button>
-    </form>
-  </section>
-
-  <section class="card">
-    <h2 class="section-title">今月の予定</h2>
+  <section class="card month-card" id="agenda">
+    <h2 class="section-title">{{ month }}月の予定</h2>
 
     <div class="tabs">
       <button type="button" class="tab-btn active maki" onclick="showTab('maki')">まき</button>
@@ -233,9 +131,9 @@
     </div>
   </section>
 
-  <section class="card">
-    <h2 class="section-title">通知設定</h2>
-    <p class="desc">予定が追加されると通知が届きます</p>
+  <details class="card settings-card" id="settings">
+    <summary class="section-title">通知設定</summary>
+    <p class="desc">予定追加時と毎晩21時（翌日の予定がある場合）に通知します</p>
 
     <button id="pushButton" class="btn" type="button" onclick="enablePushNotification()">
       通知を有効にする
@@ -244,9 +142,9 @@
     <button class="btn secondary-btn" type="button" onclick="sendTestPush()">
       テスト通知を送る
     </button>
-  </section>
-
+  </details>
 </div>
+<nav class="bottom-nav" aria-label="画面移動"><a href="#calendar">▦<span>カレンダー</span></a><a href="#agenda">☷<span>予定一覧</span></a><a class="nav-add" href="/new?date={{ today_key }}">＋<span>追加</span></a><a href="#settings" onclick="document.getElementById('settings').open=true">⚙<span>設定</span></a></nav>
 
 <script>
 const VAPID_PUBLIC_KEY = {{ vapid_public_key|tojson }};

@@ -7,22 +7,22 @@
 
   <link rel="manifest" href="/static/manifest.json">
   <link rel="apple-touch-icon" href="/static/icon.png">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 
 <body>
-<div class="app">
+<div class="app form-page">
 
   <section class="card">
     <h1 class="section-title">予定追加</h1>
 
     <form class="form-grid" action="/add" method="post">
-      <div>
+      <div class="half">
         <label>開始日</label>
         <input type="date" name="start_date" value="{{ selected_date }}" required>
       </div>
 
-      <div>
+      <div class="half">
         <label>終了日</label>
         <input type="date" name="end_date" value="{{ selected_date }}">
       </div>
@@ -43,7 +43,7 @@
 
       <div>
         <label>タイトル</label>
-        <input name="title" required>
+        <input placeholder="予定の名前" name="title" required>
       </div>
 
       <div>
@@ -55,7 +55,7 @@
         </select>
       </div>
 
-      <div>
+      <div class="half time-field">
         <label>開始時間</label>
         <div class="time-row">
           <select name="start_hour">
@@ -76,7 +76,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="half time-field">
         <label>終了時間</label>
         <div class="time-row">
           <select name="end_hour">
@@ -99,7 +99,7 @@
 
       <div>
         <label>場所</label>
-        <input name="location">
+        <input placeholder="場所・お店など" name="location">
       </div>
 
       <div>
@@ -109,13 +109,13 @@
 
       <div>
         <label>URL</label>
-        <input name="url">
+        <input inputmode="url" placeholder="https://" name="url">
       </div>
 
       <button class="btn" type="submit">追加</button>
     </form>
 
-    <a class="back" href="/calendar">戻る</a>
+    <a class="back" href="/day/{{ selected_date }}">戻る</a>
   </section>
 
 </div>
