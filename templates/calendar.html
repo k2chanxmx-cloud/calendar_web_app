@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="共有カレンダー">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <link rel="stylesheet" href="/static/style.css?v=6">
+  <link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 
 <body>
@@ -138,10 +138,6 @@
     <button id="pushButton" class="btn" type="button" onclick="enablePushNotification()">
       通知を有効にする
     </button>
-
-    <button class="btn secondary-btn" type="button" onclick="sendTestPush()">
-      テスト通知を送る
-    </button>
   </details>
 </div>
 <nav class="bottom-nav" aria-label="画面移動"><a href="#calendar">▦<span>カレンダー</span></a><a href="#agenda">☷<span>予定一覧</span></a><a class="nav-add" href="/new?date={{ today_key }}">＋<span>追加</span></a><a href="#settings" onclick="document.getElementById('settings').open=true">⚙<span>設定</span></a></nav>
@@ -224,17 +220,6 @@ async function enablePushNotification() {
   }
 }
 
-async function sendTestPush() {
-  const res = await fetch("/test-notification", {
-    method: "POST"
-  });
-
-  if (res.ok) {
-    alert("テスト通知を送信しました");
-  } else {
-    alert("テスト通知に失敗しました");
-  }
-}
 
 function updatePushButton() {
   const btn = document.getElementById("pushButton");

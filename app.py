@@ -1,7 +1,7 @@
 import os
 import json
 import calendar
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone, time
 
 import psycopg2
 from psycopg2.extras import RealDictCursor, Json
@@ -14,6 +14,30 @@ from flask import (
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret")
+
+app.config.update(PERMANENT_SESSION_LIFETIME=timedelta(days=3650),
+                  SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=True, SESSION_REFRESH_EACH_REQUEST=True)
+JST = timezone(timedelta(hours=9))
+
+def now_jst():
+    return datetime.now(JST)
+
+def upcoming(events):
+    now = now_jst()
+    result = []
+    for event in events:
+        end = parse_date(event["end_date"])
+        if end < now.date():
+            continue
+        if end == now.date() and event.get("end_time"):
+            try:
+                if time.fromisoformat(event["end_time"]) <= now.time():
+                    continue
+            except ValueError:
+                pass
+        result.append(event)
+    return result
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 PASSWORD = os.environ.get("APP_PASSWORD", "1234")
@@ -208,7 +232,7 @@ def build_events_by_date(events):
         except Exception:
             continue
 
-        for d in date_range(start, end):
+        for d in date_range(max(start, now_jst().date()), end):
             key = d.strftime("%Y-%m-%d")
             result.setdefault(key, []).append(event)
 
@@ -328,6 +352,7 @@ def login():
 
     if request.method == "POST":
         if request.form.get("pw") == PASSWORD:
+            session.permanent = True
             session["login"] = True
             return redirect(url_for("calendar_view"))
         error = "パスワードが違います"
@@ -346,7 +371,7 @@ def calendar_view():
     if not login_required():
         return redirect(url_for("login"))
 
-    today = date.today()
+    today = now_jst().date()
     year = int(request.args.get("year", today.year))
     month = int(request.args.get("month", today.month))
 
@@ -362,7 +387,7 @@ def calendar_view():
     next_year = year if month < 12 else year + 1
     next_month = month + 1 if month < 12 else 1
 
-    events = get_month_events(year, month)
+    events = upcoming(get_month_events(year, month))
     events_by_date = build_events_by_date(events)
 
     maki_events = [e for e in events if e["owner"] == "まき"]
@@ -370,7 +395,7 @@ def calendar_view():
     both_events = [e for e in events if e["owner"] == "二人"]
 
     today_key = today.strftime("%Y-%m-%d")
-    today_events = get_day_events(today_key)
+    today_events = upcoming(get_day_events(today_key))
 
     weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(year, month)
 
@@ -409,7 +434,7 @@ def day_view(target_date):
     except Exception:
         return redirect(url_for("calendar_view"))
 
-    events = get_day_events(target_date)
+    events = upcoming(get_day_events(target_date)) if parsed >= now_jst().date() else []
 
     return render_template(
         "day.html",
@@ -424,7 +449,7 @@ def new_event():
     if not login_required():
         return redirect(url_for("login"))
 
-    selected_date = request.args.get("date", date.today().strftime("%Y-%m-%d"))
+    selected_date = request.args.get("date", now_jst().date().strftime("%Y-%m-%d"))
 
     return render_template(
         "new.html",
@@ -507,7 +532,8 @@ def add():
 
     notify_all_devices(event)
 
-    return redirect(url_for("day_view", target_date=start_date))
+    selected = parse_date(start_date)
+    return redirect(url_for("calendar_view", year=selected.year, month=selected.month))
 
 
 @app.route("/edit/<int:event_id>", methods=["GET", "POST"])
@@ -634,26 +660,6 @@ def subscribe():
     return jsonify({"ok": True})
 
 
-@app.route("/test-notification", methods=["POST"])
-def test_notification():
-    if not login_required():
-        return jsonify({"ok": False}), 401
-
-    today = date.today().strftime("%Y-%m-%d")
-
-    notify_all_devices({
-        "start_date": today,
-        "end_date": today,
-        "title": "テスト通知",
-        "owner": "",
-        "location": "",
-        "start_time": "",
-        "end_time": "",
-    })
-
-    return jsonify({"ok": True})
-
-
 @app.route("/notify-tomorrow")
 def notify_tomorrow():
     key = request.args.get("key", "")
@@ -662,7 +668,7 @@ def notify_tomorrow():
     if not expected_key or key != expected_key:
         return jsonify({"ok": False, "error": "unauthorized"}), 401
 
-    tomorrow = date.today() + timedelta(days=1)
+    tomorrow = now_jst().date() + timedelta(days=1)
     tomorrow_key = tomorrow.strftime("%Y-%m-%d")
 
     events = get_day_events(tomorrow_key)

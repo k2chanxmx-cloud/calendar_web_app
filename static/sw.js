@@ -1,9 +1,7 @@
-const CACHE_NAME = "maki-ryota-calendar-v6";
+const CACHE_NAME = "maki-ryota-calendar-v7";
 
 const CACHE_FILES = [
-  "/",
-  "/calendar",
-  "/static/style.css?v=6",
+  "/static/style.css?v=7",
   "/static/icon.png",
   "/static/owner-maki.svg",
   "/static/owner-ryota.svg",
@@ -36,7 +34,7 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  if (event.request.method !== "GET" || new URL(event.request.url).pathname.indexOf("/static/") !== 0) return;
 
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
