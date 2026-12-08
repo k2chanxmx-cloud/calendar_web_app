@@ -1,7 +1,7 @@
-const CACHE_NAME = "maki-ryota-calendar-v7";
+const CACHE_NAME = "maki-ryota-calendar-v8";
 
 const CACHE_FILES = [
-  "/static/style.css?v=7",
+  "/static/style.css?v=8",
   "/static/icon.png",
   "/static/owner-maki.svg",
   "/static/owner-ryota.svg",

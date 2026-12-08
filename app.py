@@ -408,6 +408,7 @@ def calendar_view():
         today_events=today_events,
         weeks=weeks,
         events_by_date=events_by_date,
+        all_events=events,
         maki_events=maki_events,
         ryota_events=ryota_events,
         both_events=both_events,

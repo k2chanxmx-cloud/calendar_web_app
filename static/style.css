@@ -595,3 +595,6 @@ body{background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparen
 .owner-tag.maki,.owner-tag.ryota,.owner-tag.both{background:var(--person-soft);color:var(--person)}.owner-tag::before{width:21px;height:21px}
 .tab-btn.active.maki,.tab-btn.active.ryota,.tab-btn.active.both{color:var(--person)}
 @media(min-width:650px){.day{min-height:72px}.dot-row .dot{width:22px}}
+
+/* v8: compact navigation, aligned badges and all-events tab */
+.bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bottom-nav a svg{width:24px;height:24px}.bottom-nav a.active{background:#e8f1f8;color:#28658a}.tag-row{align-items:center}.tag{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;min-height:31px;box-sizing:border-box;white-space:nowrap}.event-actions .small-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:72px;height:36px;line-height:1.2;font-family:inherit;font-size:13px;border-radius:14px}.event-actions .delete-btn{background:#fce4e6;color:#b83d4b}.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.tab-btn{min-width:0;padding:0 2px;gap:3px;font-size:12px;white-space:nowrap}.tab-btn::before{width:20px;height:20px}.tab-btn.all::before{display:none}.tab-btn.active.all{background:#fff;color:#28658a}
