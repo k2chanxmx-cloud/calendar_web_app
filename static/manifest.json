@@ -10,7 +10,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/static/icon.png",
+      "src": "/static/icon-v9.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any maskable"

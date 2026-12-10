@@ -1,8 +1,8 @@
-const CACHE_NAME = "maki-ryota-calendar-v8";
+const CACHE_NAME = "maki-ryota-calendar-v9";
 
 const CACHE_FILES = [
   "/static/style.css?v=8",
-  "/static/icon.png",
+  "/static/icon-v9.png",
   "/static/owner-maki.svg",
   "/static/owner-ryota.svg",
   "/static/owner-both.svg",
@@ -59,8 +59,8 @@ self.addEventListener("push", event => {
   event.waitUntil(
     self.registration.showNotification(data.title || "予定通知", {
       body: data.body || "予定が追加されました",
-      icon: "/static/icon.png",
-      badge: "/static/icon.png",
+      icon: "/static/icon-v9.png",
+      badge: "/static/icon-v9.png",
       data: {
         url: data.url || "/calendar"
       }
