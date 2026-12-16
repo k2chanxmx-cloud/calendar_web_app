@@ -12,11 +12,11 @@
   <meta name="apple-mobile-web-app-title" content="共有カレンダー">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <link rel="stylesheet" href="/static/style.css?v=11">
+  <link rel="stylesheet" href="/static/style.css?v=11.3">
 </head>
 
 <body>
-<div class="app dashboard">
+<div class="app dashboard{% if private %} private-calendar{% endif %}">
 
   <section class="card today-card" id="today">
     <h2 class="section-title">今日の予定 <span class="count">{{ today_events|length }}件</span></h2>

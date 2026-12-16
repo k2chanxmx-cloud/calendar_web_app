@@ -618,3 +618,6 @@ body{background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparen
 
 /* v11.2 private calendar polish */
 .shisha-page .shisha-today{box-shadow:inset 0 0 0 2px #397ca7;background:#e4eff7}.shisha-page .shisha-today:has(input:checked){background:#d3eee3}.shisha-page .week .shisha-cell:first-child,.shisha-page .weekdays div:first-child{color:#c84a57}.shisha-page .week .shisha-cell:last-child,.shisha-page .weekdays div:last-child{color:#287ca9}.shisha-page .top-row .back{font-size:13px;padding:5px 10px;min-height:0;line-height:1.5}.shisha-page .shisha-actions button:disabled{opacity:.42;cursor:not-allowed}.shisha-page .shisha-today span{font-weight:800}
+
+/* v11.3: separate date, private bear and owner icons */
+.private-calendar .day{min-height:76px;padding:5px 0 24px;box-sizing:border-box}.private-calendar .shisha-mark{top:29px;left:50%;transform:translateX(-50%);width:18px;height:15px}.private-calendar .dot-row{bottom:5px}.private-calendar .day>span:first-child{display:block;line-height:20px}@media(min-width:650px){.private-calendar .day{min-height:84px}.private-calendar .shisha-mark{top:30px}}
