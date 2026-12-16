@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="共有カレンダー">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <link rel="stylesheet" href="/static/style.css?v=10">
+  <link rel="stylesheet" href="/static/style.css?v=11">
 </head>
 
 <body>
@@ -61,6 +61,7 @@
               {% if ds in holidays %}holiday{% endif %}
             ">
               <span>{{ d.day }}</span>
+              {% if private and ds in shisha_dates %}<img class="shisha-mark" src="/static/bear-{{ 'actual' if d < today else 'planned' }}.svg" alt="{{ 'シーシャ実績' if d < today else 'シーシャ予定' }}">{% endif %}
 
               {% if ds in events_by_date %}
                 <div class="dot-row">
@@ -145,7 +146,7 @@
     </button>
   </details>
 </div>
-<nav class="bottom-nav" aria-label="画面移動"><a href="#calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>カレンダー</span></a><a href="#agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg><span>予定一覧</span></a><a href="#settings" onclick="document.getElementById('settings').open=true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2 3 4 1 1 4 3 2-3 2-1 4-4 1-2 3-2-3-4-1-1-4-3-2 3-2 1-4 4-1z"/><circle cx="12" cy="12" r="3"/></svg><span>設定</span></a></nav>
+<nav class="bottom-nav{% if private %} private-nav{% endif %}" aria-label="画面移動"><a href="#calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>カレンダー</span></a><a href="#agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg><span>予定一覧</span></a>{% if private %}<a href="{{ url_for('shisha', year=year, month=month) }}"><img class="shisha-nav-icon" src="/static/bear-actual.svg" alt=""><span>シーシャ</span></a>{% endif %}<a href="#settings" onclick="document.getElementById('settings').open=true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2 3 4 1 1 4 3 2-3 2-1 4-4 1-2 3-2-3-4-1-1-4-3-2 3-2 1-4 4-1z"/><circle cx="12" cy="12" r="3"/></svg><span>設定</span></a></nav>
 
 <script>
 const VAPID_PUBLIC_KEY = {{ vapid_public_key|tojson }};
@@ -261,6 +262,6 @@ window.addEventListener("load", function () {
 });
 </script>
 
-<script src="/static/loading.js?v=10"></script>
+<script src="/static/loading.js?v=11"></script>
 </body>
 </html>

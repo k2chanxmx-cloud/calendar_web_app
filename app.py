@@ -1,4 +1,7 @@
 import os
+import hmac
+import secrets
+import hashlib
 import json
 import calendar
 from datetime import date, datetime, timedelta, timezone, time
@@ -9,7 +12,7 @@ from pywebpush import webpush, WebPushException
 
 from flask import (
     Flask, request, redirect, session, render_template, url_for,
-    jsonify, send_from_directory, make_response
+    jsonify, send_from_directory, make_response, abort
 )
 
 app = Flask(__name__)
@@ -41,6 +44,16 @@ def upcoming(events):
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 PASSWORD = os.environ.get("APP_PASSWORD", "1234")
+MAKI_PASSWORD = os.environ.get("MAKI_PASSWORD", "")
+
+def private_enabled():
+    return bool(MAKI_PASSWORD and MAKI_PASSWORD != PASSWORD and os.environ.get("SECRET_KEY") and os.environ.get("SECRET_KEY") != "change-this-secret")
+
+def private_token():
+    return hmac.new(app.secret_key.encode(), MAKI_PASSWORD.encode(), hashlib.sha256).hexdigest()
+
+def is_maki():
+    return login_required() and private_enabled() and hmac.compare_digest(str(session.get("private_auth", "")), private_token())
 
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
@@ -88,6 +101,12 @@ def init_db():
         );
     """)
 
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS private_shisha_days (
+            visit_date DATE PRIMARY KEY
+        );
+    """)
+    cur.execute("ALTER TABLE private_shisha_days ENABLE ROW LEVEL SECURITY;")
     conn.commit()
     conn.close()
 
@@ -351,7 +370,12 @@ def login():
     error = ""
 
     if request.method == "POST":
-        if request.form.get("pw") == PASSWORD:
+        pw = request.form.get("pw", "")
+        private = private_enabled() and hmac.compare_digest(pw.encode(), MAKI_PASSWORD.encode())
+        if private or hmac.compare_digest(pw.encode(), PASSWORD.encode()):
+            session.pop("private_auth", None)
+            if private:
+                session["private_auth"] = private_token()
             session.permanent = True
             session["login"] = True
             return redirect(url_for("calendar_view"))
@@ -399,8 +423,12 @@ def calendar_view():
 
     weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(year, month)
 
+    private = is_maki()
+    shisha_dates = get_shisha_dates(weeks[0][0], weeks[-1][-1]) if private else set()
     return render_template(
         "calendar.html",
+        private=private,
+        shisha_dates=shisha_dates,
         year=year,
         month=month,
         today=today,
@@ -722,6 +750,74 @@ def notify_tomorrow():
         "date": tomorrow_key,
         "count": len(events)
     })
+
+def get_shisha_dates(start, end):
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT visit_date FROM private_shisha_days WHERE visit_date BETWEEN %s AND %s", (start, end))
+            return {row[0].isoformat() for row in cur.fetchall()}
+    finally:
+        conn.close()
+
+
+@app.after_request
+def private_cache_control(response):
+    if request.path == "/calendar" or request.path.startswith("/shisha"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+@app.route("/shisha", methods=["GET", "POST"])
+def shisha():
+    if not is_maki():
+        abort(404)
+    today = now_jst().date()
+    try:
+        year = int(request.values.get("year", today.year))
+        month = int(request.values.get("month", today.month))
+        if not 1901 <= year <= 9998 or not 1 <= month <= 12:
+            raise ValueError()
+        first = date(year, month, 1)
+        last = date(year, month, calendar.monthrange(year, month)[1])
+    except (ValueError, TypeError):
+        abort(400)
+    if request.method == "POST":
+        token = session.get("shisha_csrf", "")
+        if not token or not hmac.compare_digest(token, request.form.get("csrf", "")):
+            abort(403)
+        try:
+            days = {date.fromisoformat(v) for v in request.form.getlist("days")}
+            if any(not first <= d <= last for d in days):
+                raise ValueError()
+        except ValueError:
+            abort(400)
+        action = request.form.get("operation")
+        if action not in ("add", "remove"):
+            abort(400)
+        conn = get_conn()
+        try:
+            with conn:
+                with conn.cursor() as cur:
+                    for d in days:
+                        if action == "add":
+                            cur.execute("INSERT INTO private_shisha_days (visit_date) VALUES (%s) ON CONFLICT DO NOTHING", (d,))
+                        else:
+                            cur.execute("DELETE FROM private_shisha_days WHERE visit_date=%s", (d,))
+        finally:
+            conn.close()
+        return redirect(url_for("shisha", year=year, month=month))
+    if not session.get("shisha_csrf"):
+        session["shisha_csrf"] = secrets.token_urlsafe(32)
+    dates = get_shisha_dates(first, last)
+    actual = sum(d < today.isoformat() for d in dates)
+    prev = first - timedelta(days=1)
+    nxt = last + timedelta(days=1)
+    return render_template("shisha.html", year=year, month=month, today=today,
+        weeks=calendar.Calendar(firstweekday=6).monthdatescalendar(year, month),
+        dates=dates, actual=actual, planned=len(dates)-actual,
+        prev=prev, nxt=nxt, csrf=session["shisha_csrf"])
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

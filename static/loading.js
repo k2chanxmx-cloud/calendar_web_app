@@ -26,7 +26,7 @@
     if (busy) { event.preventDefault(); return; }
     const form = event.target;
     const path = new URL(form.action, location.href).pathname;
-    const message = path === '/add' ? '予定を登録しています…' : path.startsWith('/edit/') ? '予定を更新しています…' : path.startsWith('/delete/') ? '予定を削除しています…' : 'ログインしています…';
+    const message = path === '/shisha' ? 'シーシャ記録を保存しています…' : path === '/add' ? '予定を登録しています…' : path.startsWith('/edit/') ? '予定を更新しています…' : path.startsWith('/delete/') ? '予定を削除しています…' : 'ログインしています…';
     start(message);
   });
   document.addEventListener('click', event => {
@@ -35,7 +35,7 @@
     const a = event.target.closest('a[href]');
     if (!a || a.target || a.hasAttribute('download') || a.getAttribute('href').startsWith('#')) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || !/^\/(calendar|day\/|new|edit\/)/.test(url.pathname)) return;
+    if (url.origin !== location.origin || !/^\/(shisha|calendar|day\/|new|edit\/)/.test(url.pathname)) return;
     if (url.href === location.href) return;
     start('読み込み中…');
   }, true);
