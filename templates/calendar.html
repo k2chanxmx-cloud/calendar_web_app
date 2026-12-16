@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="共有カレンダー">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <link rel="stylesheet" href="/static/style.css?v=11.3">
+  <link rel="stylesheet" href="/static/style.css?v=11.4">
 </head>
 
 <body>
@@ -153,6 +153,7 @@ const VAPID_PUBLIC_KEY = {{ vapid_public_key|tojson }};
 
 function updateNav() {
   const target = ["#calendar", "#agenda", "#settings"].includes(location.hash) ? location.hash : "#calendar";
+  if (target === "#settings") document.getElementById("settings").open = true;
   document.querySelectorAll(".bottom-nav a").forEach(a => {
     const active = a.getAttribute("href") === target;
     a.classList.toggle("active", active);

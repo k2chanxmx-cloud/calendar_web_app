@@ -621,3 +621,6 @@ body{background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparen
 
 /* v11.3: separate date, private bear and owner icons */
 .private-calendar .day{min-height:76px;padding:5px 0 24px;box-sizing:border-box}.private-calendar .shisha-mark{top:29px;left:50%;transform:translateX(-50%);width:18px;height:15px}.private-calendar .dot-row{bottom:5px}.private-calendar .day>span:first-child{display:block;line-height:20px}@media(min-width:650px){.private-calendar .day{min-height:84px}.private-calendar .shisha-mark{top:30px}}
+
+/* v11.4 private page bottom navigation */
+.shisha-page{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
