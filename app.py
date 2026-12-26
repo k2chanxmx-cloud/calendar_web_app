@@ -411,7 +411,7 @@ def calendar_view():
     next_year = year if month < 12 else year + 1
     next_month = month + 1 if month < 12 else 1
 
-    events = upcoming(get_month_events(year, month))
+    events = get_month_events(year, month)
     events_by_date = build_events_by_date(events)
 
     maki_events = [e for e in events if e["owner"] == "まき"]
@@ -463,7 +463,7 @@ def day_view(target_date):
     except Exception:
         return redirect(url_for("calendar_view"))
 
-    events = upcoming(get_day_events(target_date)) if parsed >= now_jst().date() else []
+    events = get_day_events(target_date)
 
     return render_template(
         "day.html",
