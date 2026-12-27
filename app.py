@@ -414,9 +414,10 @@ def calendar_view():
     events = get_month_events(year, month)
     events_by_date = build_events_by_date(events)
 
-    maki_events = [e for e in events if e["owner"] == "まき"]
-    ryota_events = [e for e in events if e["owner"] == "亮太"]
-    both_events = [e for e in events if e["owner"] == "二人"]
+    agenda_events = [e for e in events if parse_date(e["end_date"]) >= today]
+    maki_events = [e for e in agenda_events if e["owner"] == "まき"]
+    ryota_events = [e for e in agenda_events if e["owner"] == "亮太"]
+    both_events = [e for e in agenda_events if e["owner"] == "二人"]
 
     today_key = today.strftime("%Y-%m-%d")
     today_events = upcoming(get_day_events(today_key))
@@ -436,7 +437,7 @@ def calendar_view():
         today_events=today_events,
         weeks=weeks,
         events_by_date=events_by_date,
-        all_events=events,
+        all_events=agenda_events,
         maki_events=maki_events,
         ryota_events=ryota_events,
         both_events=both_events,
