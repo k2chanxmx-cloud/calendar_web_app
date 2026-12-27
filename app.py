@@ -251,7 +251,7 @@ def build_events_by_date(events):
         except Exception:
             continue
 
-        for d in date_range(max(start, now_jst().date()), end):
+        for d in date_range(start, end):
             key = d.strftime("%Y-%m-%d")
             result.setdefault(key, []).append(event)
 
